@@ -1,0 +1,96 @@
+/* ============================================================
+   Animated WhatsApp-style chat demo
+   Plays a scripted conversation for the selected demo language,
+   with typing indicators; loops; tabs to switch language.
+   ============================================================ */
+function ChatDemo({ t }) {
+  const scripts = window.CHAT_SCRIPTS;
+  const [demoLang, setDemoLang] = useState("en");
+  const [shown, setShown] = useState([]);
+  const [typing, setTyping] = useState(false);
+  const [loopKey, setLoopKey] = useState(0);
+  const timers = useRef([]);
+  const bodyRef = useRef(null);
+
+  useEffect(() => {
+    const t0 = [];
+    const at = (ms, fn) => t0.push(setTimeout(fn, ms));
+    setShown([]); setTyping(false);
+
+    const script = scripts[demoLang];
+    let cursor = 650;
+    script.forEach((m) => {
+      if (m.who === "bot" && m.typing) {
+        at(cursor, () => setTyping(true));
+        cursor += m.typing;
+        at(cursor, () => { setTyping(false); setShown((s) => [...s, m]); });
+        cursor += 650;
+      } else {
+        at(cursor, () => setShown((s) => [...s, m]));
+        cursor += m.who === "user" ? 1250 : 850;
+      }
+    });
+    // hold on the finished conversation, then loop
+    at(cursor + 3200, () => setLoopKey((k) => k + 1));
+
+    timers.current = t0;
+    return () => t0.forEach(clearTimeout);
+  }, [demoLang, loopKey]);
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+  }, [shown, typing]);
+
+  function pick(key) {
+    if (key === demoLang) return;
+    setDemoLang(key);
+    setLoopKey((k) => k + 1);
+  }
+
+  return (
+    <div className="hero-visual">
+      <div className="demo-tabs">
+        {["en", "zh", "ms"].map((key) => (
+          <button key={key} className={demoLang === key ? "active" : ""} onClick={() => pick(key)}>
+            {t.demo.tabs[key]}
+          </button>
+        ))}
+      </div>
+
+      <div className="phone">
+        <div className="phone-screen">
+          <div className="wa-head">
+            <div className="wa-ava"><Logo size={24} /></div>
+            <div className="wa-meta">
+              <b>Nova Chat AI</b>
+              <span>{t.demo.online}</span>
+            </div>
+            <div className="wa-tools"><Icon name="globe" size={18} /></div>
+          </div>
+
+          <div className="wa-body" ref={bodyRef}>
+            {shown.map((m, i) =>
+              m.who === "detect" ? (
+                <div key={i} className="msg bot detect">⌁ {m.text}</div>
+              ) : (
+                <div key={i} className={`msg ${m.who}`}>{m.text}</div>
+              )
+            )}
+            {typing && (
+              <div className="msg bot">
+                <span className="typing"><i></i><i></i><i></i></span>
+              </div>
+            )}
+          </div>
+
+          <div className="wa-foot">
+            <div className="wa-input">{t.demo.placeholder}</div>
+            <div className="wa-send"><Icon name="send" size={17} fill={true} /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { ChatDemo });

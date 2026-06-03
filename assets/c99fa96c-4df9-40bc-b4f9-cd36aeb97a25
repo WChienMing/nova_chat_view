@@ -1,0 +1,162 @@
+/* ============================================================
+   Sections B: Features, How it works, Use cases, Safety, CTA, Footer
+   ============================================================ */
+function Features({ t }) {
+  return (
+    <section className="section" id="features">
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <span className="eyebrow">{t.features.eyebrow}</span>
+          <h2>{t.features.head}</h2>
+          <p>{t.features.sub}</p>
+        </Reveal>
+        <div className="feat-grid">
+          {t.features.items.map((f, i) => (
+            <Reveal key={i} delay={(i % 4) * 60}>
+              <article className="feat">
+                <div className="feat-ico"><Icon name={f.i} size={22} /></div>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function How({ t }) {
+  return (
+    <section className="section" id="how" style={{ background: "var(--bg-2)" }}>
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <span className="eyebrow">{t.how.eyebrow}</span>
+          <h2>{t.how.head}</h2>
+          <p>{t.how.sub}</p>
+        </Reveal>
+        <div className="steps">
+          {t.how.steps.map((s, i) => (
+            <Reveal key={i} delay={i * 80}>
+              <div className="step">
+                <div className="step-line"></div>
+                <h3>{s.t}</h3>
+                <p>{s.d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function UseCases({ t }) {
+  return (
+    <section className="section" id="uses">
+      <div className="wrap">
+        <Reveal className="sec-head">
+          <span className="eyebrow">{t.uses.eyebrow}</span>
+          <h2>{t.uses.head}</h2>
+          <p>{t.uses.sub}</p>
+        </Reveal>
+        <div className="uc-grid">
+          {t.uses.items.map((u, i) => (
+            <Reveal key={i} delay={(i % 3) * 60}>
+              <article className="uc">
+                <div className="uc-ico">{u.i}</div>
+                <h3>{u.t}</h3>
+                <p>{u.d}</p>
+              </article>
+            </Reveal>
+          ))}
+          <Reveal delay={120}>
+            <article className="uc cta-card">
+              <h3>{t.uses.ctaTitle}</h3>
+              <p>{t.uses.ctaText}</p>
+              <a href="#cta" className="uc-arrow" style={{ fontWeight: 700 }}>{t.uses.ctaArrow}</a>
+            </article>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Safety({ t }) {
+  return (
+    <section className="section" id="safety" style={{ background: "var(--bg-2)" }}>
+      <div className="wrap safety">
+        <div>
+          <Reveal className="sec-head" style={{ marginBottom: 32 }}>
+            <span className="eyebrow">{t.safety.eyebrow}</span>
+            <h2>{t.safety.head}</h2>
+            <p>{t.safety.sub}</p>
+          </Reveal>
+          <div className="safe-list">
+            {t.safety.items.map((s, i) => (
+              <Reveal key={i} delay={i * 50}>
+                <div className="safe-item">
+                  <span className="safe-check"><Icon name="check" size={16} stroke={2.2} /></span>
+                  <div><b>{s.t}</b><span>{s.d}</span></div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+        <Reveal delay={120}>
+          <SafetyConsole t={t} />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function CTA({ t }) {
+  return (
+    <section className="section" id="cta">
+      <div className="wrap">
+        <Reveal>
+          <div className="cta-band">
+            <div className="cta-glow"></div>
+            <div style={{ position: "relative" }}>
+              <h2>{t.cta.head}</h2>
+              <p>{t.cta.sub}</p>
+              <div className="hero-cta">
+                <a href="#" className="btn btn-primary">{t.cta.primary}<Icon name="arrow" size={16} /></a>
+                <a href="#" className="btn btn-ghost">{t.cta.secondary}</a>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Footer({ t }) {
+  return (
+    <footer className="footer">
+      <div className="wrap">
+        <div className="foot-grid">
+          <div className="foot-brand">
+            <a className="brand" href="#top"><Logo size={28} /> Nova Chat <span className="grad-text">AI</span></a>
+            <p>{t.foot.tag}</p>
+          </div>
+          {t.foot.cols.map((c, i) => (
+            <div className="foot-col" key={i}>
+              <h4>{c.h}</h4>
+              {c.links.map((l, j) => <a href="#" key={j}>{l}</a>)}
+            </div>
+          ))}
+        </div>
+        <div className="foot-bot">
+          <span>{t.foot.rights}</span>
+          <div className="chips">{t.foot.chips.map((c, i) => <span className="chip" key={i}>{c}</span>)}</div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+Object.assign(window, { Features, How, UseCases, Safety, CTA, Footer });

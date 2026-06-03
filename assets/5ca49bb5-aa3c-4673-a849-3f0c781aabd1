@@ -1,0 +1,65 @@
+/* ============================================================
+   SafetyConsole — looping "guardrails in action" demo.
+   Cycles through attack attempts and shows each blocked,
+   with the reason. Trilingual via t.safety.demo.
+   ============================================================ */
+function SafetyConsole({ t }) {
+  const demo = t.safety.demo;
+  const [idx, setIdx] = useState(0);
+  const [phase, setPhase] = useState(0); // 0 incoming · 1 scanning · 2 blocked
+
+  useEffect(() => {
+    const timers = [];
+    setPhase(0);
+    timers.push(setTimeout(() => setPhase(1), 950));
+    timers.push(setTimeout(() => setPhase(2), 2050));
+    timers.push(setTimeout(() => setIdx((i) => (i + 1) % demo.attempts.length), 4400));
+    return () => timers.forEach(clearTimeout);
+  }, [idx, demo]);
+
+  const a = demo.attempts[idx];
+
+  return (
+    <div className="guard-console">
+      <div className="gc-head">
+        <span className="gc-dot"></span>
+        <b>{demo.title}</b>
+        <span className="gc-sub">{demo.sub}</span>
+        <span className="gc-shield"><Icon name="shield" size={16} /></span>
+      </div>
+
+      <div className="gc-body">
+        <div className="gc-attempt" key={"a" + idx}>
+          <span className="gc-tag">{demo.probe}</span>
+          <span className="gc-attempt-text">{a.text}</span>
+        </div>
+
+        <div className="gc-result">
+          {phase === 1 && (
+            <div className="gc-scan" key={"s" + idx}>
+              <span className="gc-scanbar"></span>
+              <span>{demo.scanning}<span className="gc-ell">…</span></span>
+            </div>
+          )}
+          {phase === 2 && (
+            <div className="gc-verdict" key={"v" + idx}>
+              <div className="gc-verdict-row">
+                <span className="gc-blocked"><Icon name="shield" size={13} fill={false} stroke={2.2} />{demo.blocked}</span>
+                <span className="gc-reason">{a.reason}</span>
+              </div>
+              <div className="gc-safe"><Icon name="check" size={13} stroke={2.4} />{demo.safe}</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="gc-dots">
+        {demo.attempts.map((_, i) => (
+          <span key={i} className={i === idx ? "on" : ""}></span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { SafetyConsole });
